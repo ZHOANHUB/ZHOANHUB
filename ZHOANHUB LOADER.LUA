@@ -1,20 +1,22 @@
 --[[ ============================================================
-  ZHOANHUB LOADER  —  questo è l'UNICO file che sta su GitHub.
+  ZHOANHUB LOADER  ÔÇö  questo ├¿ l'UNICO file che sta su GitHub.
   Non contiene logica, non contiene chiavi API, non contiene il tuo codice.
 
   Uso, identico a prima:
     loadstring(game:HttpGet("https://raw.githubusercontent.com/.../ZHOANHUB%20LOADER.LUA"))("LA-TUA-CHIAVE")()
 
   Chi apre il raw vede solo questo file: non vale niente.
-  Il codice vero arriva solo dopo auth, già offuscato e con watermark.
+  Il codice vero arriva solo dopo auth, gi├á offuscato e con watermark.
 ============================================================ ]]
 
 local API = "https://hieihwrpclqfbabnelfj.supabase.co/functions/v1/hub"
-local BUILD = 42 -- DEVE combaciare col numero di build caricato nel DB
+-- La build non ├¿ pi├╣ scritta qui: il loader la chiede al server (action "manifest").
+-- Se il server non risponde si usa questo fallback.
+local FALLBACK_BUILD = 42
 
 -- anti doppia esecuzione
 if getgenv and getgenv().__zhoan_running then
-	return warn("[ZHOAN] hub già in esecuzione")
+	return warn("[ZHOAN] hub gi├á in esecuzione")
 end
 if getgenv then getgenv().__zhoan_running = true end
 
@@ -103,6 +105,13 @@ local function main(...)
 	end
 
 	local hwid = readHwid()
+
+	-- 1) qual ├¿ l'ultima build pubblicata? (niente pi├╣ numeri da aggiornare a mano)
+	local manifest = post({ action = "manifest", hwid = hwid })
+	local BUILD = tonumber(manifest and manifest.build) or FALLBACK_BUILD
+	if BUILD <= 0 then
+		BUILD = FALLBACK_BUILD
+	end
 
 	local auth = post({ action = "auth", key = key, hwid = hwid, build = BUILD })
 	if not auth then
