@@ -978,7 +978,14 @@ gui:AddSlider(TabAim.page, "Origin Offset", 0.25, 6, CFG.wbOffset, function(v) C
 gui:AddSlider(TabAim.page, "Min Gap (muro->target)", 0.25, 6, CFG.wbMinGap, function(v) CFG.wbMinGap = v end, {Suffix=" studs", Increment=0.25})
 gui:AddSlider(TabAim.page, "Max Origin Shift", 5, 2000, CFG.wbMaxShift, function(v) CFG.wbMaxShift = v end, {Suffix=" studs", Increment=5})
 gui:AddSlider(TabAim.page, "Wallbang Max Distance", 50, 3000, CFG.wbMaxDist, function(v) CFG.wbMaxDist = v end, {Suffix=" studs", Increment=50})
-gui:AddButton(TabAim.page, "WALLBANG: LONG RANGE PRESET (200m+, offset 1)", function() CFG.wbEnabled=true; CFG.wbOffset=0.5; CFG.wbMinGap=0.5; CFG.wbMaxShift=500; CFG.wbMaxDist=2500; CFG.silentWallCheck=false; CFG.silentMaxDistance=3000; CFG.silentHitChance=100; CFG.silentMaxAngle=360; CFG.silentFOV=350; CFG.silentTeamCheck=false; CFG.wbDebug=true; wbLog("preset long range: off=0.5 gap=0.5 cap=500 maxDist=2500 silentMax=3000"); gui.Notify("Wallbang LONG RANGE", Theme.Green) end)
+gui:AddButton(TabAim.page, "WALLBANG LONG RANGE PRESET", function() CFG.wbEnabled=true; CFG.wbOffset=0.5; CFG.wbMinGap=0.5; CFG.wbMaxShift=500; CFG.wbMaxDist=2500; CFG.silentWallCheck=false; CFG.silentMaxDistance=3000; CFG.silentHitChance=100; CFG.silentMaxAngle=360; CFG.silentFOV=350; CFG.silentTeamCheck=false; CFG.wbDebug=true; wbLog("preset long range: off=0.5 gap=0.5 cap=500 maxDist=2500 silentMax=3000"); gui.Notify("Wallbang LONG RANGE", Theme.Green) end)
+gui:AddButton(TabAim.page, "WALLBANG TEST MAX (tutto aperto)", function()
+    CFG.wbEnabled=true; CFG.wbOffset=0.5; CFG.wbMinGap=0.5; CFG.wbMaxShift=2500; CFG.wbMaxDist=3000; CFG.wbDebug=true
+    CFG.silentEnabled=true; CFG.silentMode="Always"; CFG.silentHitChance=100; CFG.silentMaxAngle=360; CFG.silentFOV=360
+    CFG.silentMaxDistance=3000; CFG.silentTeamCheck=false; CFG.silentWallCheck=false; CFG.silentTarget="Head"; CFG.silentPrediction=true
+    wbLog("TEST MAX: off=0.5 gap=0.5 cap=2500 maxDist=3000 silentMax=3000 FOV=360 always")
+    gui.Notify("WALLBANG TEST MAX: spara dietro un muro", Theme.Accent)
+end)
 gui:AddToggle(TabAim.page, "Wallbang Debug (console)", CFG.wbDebug, function(v) CFG.wbDebug = v end)
 gui:AddButton(TabAim.page, "COPY WALLBANG LOG (clipboard+file)", function()
     local txt, copied = wbExportLog()
