@@ -15,6 +15,7 @@ local function addDraw(d) table.insert(St.draws,d); return d end
 local function conn(s,f) local c=s:Connect(f); table.insert(St.conns,c); return c end
 local function onClean(f) table.insert(St.cleanups,f) end
 local WB_LOG = {}
+local AR2_VERSION = "v2.7-gapfix"
 local function wbLog(fmt, ...)
     local s = string.format(fmt, ...)
     local line = string.format("[%s] %s", os.date("%H:%M:%S"), s)
@@ -43,7 +44,7 @@ local CFG = {
     silentTargetZombies=false,silentMaxDistance=1000,silentMaxAngle=360,
     silentPrediction=true,silentShowFOV=true,silentFOVColor=Color3.fromRGB(255,0,0),
     silentNoSpread=false,silentPredStrength=1,
-    wbEnabled=true,wbOffset=1,wbMaxDist=2000,wbMinDist=4,wbMinGap=3,wbMaxShift=500,wbDebug=true,
+    wbEnabled=true,wbOffset=0.5,wbMaxDist=2000,wbMinDist=4,wbMinGap=0.5,wbMaxShift=500,wbDebug=true,
     chamsEnabled=true,chamsEnemyColor=Color3.fromRGB(255,0,0),chamsTeamColor=Color3.fromRGB(0,255,0),chamsFillTrans=0.5,
     dashHotkey="G",dashDistance=35,dashAirHeight=0,
     mjEnabled=false,mjJumps=2,
@@ -57,8 +58,8 @@ local CFG = {
 }
 local function wbExportLog()
     local hdr = string.format(
-        "AR2 WALLBANG LOG | on=%s off=%.2f maxDist=%.0f shiftCap=%.0f | silent=%s | righe=%d\n%s\n",
-        tostring(CFG.wbEnabled), CFG.wbOffset or 0, CFG.wbMaxDist or 0,
+        "AR2 WALLBANG LOG %s | on=%s off=%.2f gap=%.2f maxDist=%.0f shiftCap=%.0f | silent=%s | righe=%d\n%s\n",
+        AR2_VERSION, tostring(CFG.wbEnabled), CFG.wbOffset or 0, CFG.wbMinGap or 0, CFG.wbMaxDist or 0,
         CFG.wbMaxShift or 0, tostring(CFG.silentEnabled), #WB_LOG,
         string.rep("-", 70))
     local txt = hdr .. table.concat(WB_LOG, "\n")
@@ -91,6 +92,9 @@ CFG.wbEnabled = true
 if (tonumber(CFG.wbMaxShift) or 0) < 100 then CFG.wbMaxShift = 500 end
 if (tonumber(CFG.wbMaxDist) or 0) < 1000 then CFG.wbMaxDist = 2000 end
 CFG.wbDebug = true
+-- offset e gap devono stare piccoli: con 6+3 servono 9 stud dal muro e il 90% dei colpi viene annullato.
+if (tonumber(CFG.wbOffset) or 0) > 1.5 then CFG.wbOffset = 0.5 end
+if (tonumber(CFG.wbMinGap) or 0) > 0.75 then CFG.wbMinGap = 0.5 end
 task.spawn(function() while task.wait(2) do pcall(saveConfig) end end)
 local squadSet = {}
 local function refreshSquadSet()
@@ -971,9 +975,10 @@ gui:AddToggle(TabAim.page, "Raycast Check", CFG.tbRaycast, function(v) CFG.tbRay
 gui:AddSection(TabAim.page, "WALLBANG (origin rewrite)")
 gui:AddToggle(TabAim.page, "Wallbang Enabled", CFG.wbEnabled, function(v) CFG.wbEnabled = v; wbLog("enabled=%s", tostring(v)) end)
 gui:AddSlider(TabAim.page, "Origin Offset", 0.25, 6, CFG.wbOffset, function(v) CFG.wbOffset = v end, {Suffix=" studs", Increment=0.25})
+gui:AddSlider(TabAim.page, "Min Gap (muro->target)", 0.25, 6, CFG.wbMinGap, function(v) CFG.wbMinGap = v end, {Suffix=" studs", Increment=0.25})
 gui:AddSlider(TabAim.page, "Max Origin Shift", 5, 2000, CFG.wbMaxShift, function(v) CFG.wbMaxShift = v end, {Suffix=" studs", Increment=5})
 gui:AddSlider(TabAim.page, "Wallbang Max Distance", 50, 3000, CFG.wbMaxDist, function(v) CFG.wbMaxDist = v end, {Suffix=" studs", Increment=50})
-gui:AddButton(TabAim.page, "WALLBANG: LONG RANGE PRESET (200m+, offset 1)", function() CFG.wbEnabled=true; CFG.wbOffset=1; CFG.wbMaxShift=500; CFG.wbMaxDist=2500; CFG.silentWallCheck=false; CFG.silentMaxDistance=3000; CFG.silentHitChance=100; CFG.silentMaxAngle=360; CFG.silentFOV=350; CFG.silentTeamCheck=false; CFG.wbDebug=true; wbLog("preset long range: off=1 cap=500 maxDist=2500 silentMax=3000"); gui.Notify("Wallbang LONG RANGE", Theme.Green) end)
+gui:AddButton(TabAim.page, "WALLBANG: LONG RANGE PRESET (200m+, offset 1)", function() CFG.wbEnabled=true; CFG.wbOffset=0.5; CFG.wbMinGap=0.5; CFG.wbMaxShift=500; CFG.wbMaxDist=2500; CFG.silentWallCheck=false; CFG.silentMaxDistance=3000; CFG.silentHitChance=100; CFG.silentMaxAngle=360; CFG.silentFOV=350; CFG.silentTeamCheck=false; CFG.wbDebug=true; wbLog("preset long range: off=0.5 gap=0.5 cap=500 maxDist=2500 silentMax=3000"); gui.Notify("Wallbang LONG RANGE", Theme.Green) end)
 gui:AddToggle(TabAim.page, "Wallbang Debug (console)", CFG.wbDebug, function(v) CFG.wbDebug = v end)
 gui:AddButton(TabAim.page, "COPY WALLBANG LOG (clipboard+file)", function()
     local txt, copied = wbExportLog()
@@ -1036,4 +1041,4 @@ local alive = true
 task.spawn(function() while alive and internal.Screen.Parent do local ping = "00.0"; pcall(function() ping = string.format("%.1f", Stats.Network.ServerStatsItem["Data Ping"]:GetValue()) end); internal.Performance.Text = string.format("FPS: %02d  |  MS: %s", fps, ping); local t = os.date("*t"); internal.Clock.Text = string.format("%02d:%02d:%02d", t.hour, t.min, t.sec); task.wait(0.25) end end)
 local keyConnection = UIS.InputBegan:Connect(function(input, processed) if not processed and input.KeyCode == Enum.KeyCode.RightControl and internal.Screen.Parent then internal.Window.Visible = not internal.Window.Visible end end)
 internal.Screen.Destroying:Connect(function() alive = false; pcall(function() fpsConnection:Disconnect(); keyConnection:Disconnect() end) end)
-gui.Notify("AR2 loaded", Theme.Green)
+gui.Notify("AR2 loaded "..AR2_VERSION.." | WB off="..tostring(CFG.wbOffset).." gap="..tostring(CFG.wbMinGap), Theme.Green)
