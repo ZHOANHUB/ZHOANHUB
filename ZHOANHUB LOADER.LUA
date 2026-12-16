@@ -9,10 +9,10 @@
   Il codice vero arriva solo dopo auth, gi├á offuscato e con watermark.
 ============================================================ ]]
 
-local API = "https://hieihwrpclqfbabnelfj.supabase.co/functions/v1/hub"
+local API = "https://zhoanhub-api.zhoanhub-bot-worker.workers.dev/hub"
 -- La build non ├¿ pi├╣ scritta qui: il loader la chiede al server (action "manifest").
 -- Se il server non risponde si usa questo fallback.
-local FALLBACK_BUILD = 42
+local FALLBACK_BUILD = 43
 
 -- anti doppia esecuzione
 if getgenv and getgenv().__zhoan_running then
