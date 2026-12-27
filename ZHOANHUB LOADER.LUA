@@ -18,7 +18,7 @@ local FALLBACK_BUILD = 54
 -- Executor supportati: GitHub -> cache locale -> fallback offline.
 local EXECUTORS_URL = "https://raw.githubusercontent.com/ZHOANHUB/ZHOANHUB/refs/heads/main/executors.json"
 local EXECUTORS_CACHE = "zhoanhub_executors.json"
-local FALLBACK_EXECUTORS = { "Potassium", "Real", "Volcano", "Madium" }
+local FALLBACK_EXECUTORS = { "Potassium", "Real", "Volcano", "Madium", "Volt" }
 
 -- anti doppia esecuzione
 if getgenv and getgenv().__zhoan_running then
