@@ -231,7 +231,7 @@ local ACCENT_PRESETS = {
 
 local STRINGS = {
 	en = {
-		Body = "This executor is not on the supported list. ZHOAN HUB may not work correctly.",
+		Body = "This executor is not on the supported list. ZHOAN HUB may not work correctly. YOU COULD GET BANNED IN THE GAME U USE IT",
 		Detected = "DETECTED EXECUTOR",
 		Supported = "SUPPORTED EXECUTORS",
 		RunAnyway = "RUN ANYWAY",
