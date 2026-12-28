@@ -13,12 +13,13 @@
 local API = "https://zhoanhub-api.zhoanhub-bot-worker.workers.dev/hub"
 -- La build non è più scritta qui: il loader la chiede al server (action "manifest").
 -- Se il server non risponde si usa questo fallback.
-local FALLBACK_BUILD = 54
+local FALLBACK_BUILD = 59
 
 -- Executor supportati: GitHub -> cache locale -> fallback offline.
 local EXECUTORS_URL = "https://raw.githubusercontent.com/ZHOANHUB/ZHOANHUB/refs/heads/main/executors.json"
-local EXECUTORS_CACHE = "zhoanhub_executors.json"
-local FALLBACK_EXECUTORS = { "Potassium", "Real", "Volcano", "Madium", "Volt" }
+-- v2: ignore the old cache file left on user disks (stale list with Dapper).
+local EXECUTORS_CACHE = "zhoanhub_executors_v2.json"
+local FALLBACK_EXECUTORS = { "Potassium", "Real", "Volcano", "Madium" }
 
 -- anti doppia esecuzione
 if getgenv and getgenv().__zhoan_running then
